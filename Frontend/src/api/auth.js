@@ -4,15 +4,21 @@ export async function signin(data) {
   const response = await fetch(`${API_BASE_URL}/auth/signin`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(data), // { role, email, password }
+    body: JSON.stringify(data),
   });
 
-  if (!response.ok) {
-    const errorData = await response.json();
-    throw new Error(errorData.message || "Signin failed");
+  const text = await response.text(); // 👈 IMPORTANT
+  let resData = {};
+
+  if (text) {
+    resData = JSON.parse(text);
   }
 
-  return response.json(); // { message, token }
+  if (!response.ok) {
+    throw new Error(resData.message || "Signin failed");
+  }
+
+  return resData;
 }
 
 export const signup = async (data) => {
@@ -22,12 +28,19 @@ export const signup = async (data) => {
     body: JSON.stringify(data),
   });
 
-  const resData = await response.json();
-  if (!response.ok) throw new Error(resData.message || "Signup failed");
+  const text = await response.text(); // 👈 SAFE
+  let resData = {};
+
+  if (text) {
+    resData = JSON.parse(text);
+  }
+
+  if (!response.ok) {
+    throw new Error(resData.message || "Signup failed");
+  }
 
   return resData;
 };
-
 
 export const forgotPassword = async (email) => {
   const response = await fetch(`${API_BASE_URL}/auth/forgot-password`, {
@@ -43,15 +56,17 @@ export const forgotPassword = async (email) => {
 };
 
 export const resetPassword = async (token, password) => {
-  const response = await fetch(`${API_BASE_URL}/auth/reset-password/${token}`, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ password }),
-  });
+  const response = await fetch(
+    `${API_BASE_URL}/auth/reset-password/${token}`,
+    {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ password }),
+    }
+  );
 
   const data = await response.json();
   if (!response.ok) throw new Error(data.message || "Something went wrong");
 
   return data;
 };
-
